@@ -370,6 +370,101 @@ For any significant change, fill in this table:
 
 The table will not catch everything. Share it with your team and ask them to add the rows that you missed.
 
+## Practice problems
+
+Each problem follows a technology past its first-order effect: the rebound effect, the number you choose to improve, and a design moved to a place whose conditions it did not assume. The numbers come from a short script with `numpy`.
+
+### Problem 1: An efficient pump on a farm
+
+A farm replaces its irrigation pump with one that uses 30% less energy for each cubic meter of water. The seller's sheet promises a saving of 30% on the bill. Because water is now cheaper to pump, the farm irrigates more land, and the volume pumped rises by 20%.
+
+**Given:**
+- Energy before the change: 18,000 kWh a year
+- Energy for each cubic meter: 30% lower
+- Volume pumped: 20% higher
+- Price of electricity: USD 0.20 per kWh
+
+**Find:** the energy used after the change, the real saving in percent and in USD, and the rise in volume that would cancel the whole saving.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Energy after the change.** $18000 \times 0.70 \times 1.20 = 15{,}120$ kWh a year. ✅
+
+2. **Real saving.** $1 - 0.70 \times 1.20 = 0.160$, or 16.0%. In money, $2{,}880 \times 0.20 = 576$ USD a year, against the 1,080 USD that the sheet promised. ✅
+
+3. **Rise that cancels the saving.** The saving is gone when $0.70 \times (1 + g) = 1$:
+   $$
+   g = \frac{1}{0.70} - 1 = 0.429
+   $$
+   ✅
+
+4. **Answer and check.** <span data-check="15120" data-unit="kWh per year" data-label="Energy after the change" /> <span data-check="16.0" data-unit="%" data-label="Real saving" /> <span data-check="576" data-unit="USD per year" data-label="Real saving in money" /> <span data-check="42.9" data-unit="%" data-label="Rise in volume that cancels the saving" /> The farm saves 16%, about USD 576 a year, not the promised 30%. A rise of 43% in pumping would cancel the saving. Check: the farm is better off, since it grows more for less energy per cubic meter. The cost moved elsewhere: the borehole now gives 20% more water each year, and the water level that neighbors depend on falls. Measure the total energy and the water level after the change, not only the efficiency. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: The repair time that looked better
+
+A maintenance team is measured by its mean time to repair. To meet a new target, technicians close each fault as soon as the machine runs, often by a reset or a temporary fix. The number improves. More faults now come back within a month, and each repeat stops the machine again.
+
+**Given:**
+- 120 faults a year
+- Before the target: mean repair 4.0 h, and 5% of faults come back within a month
+- After the target: mean repair 2.5 h, and 45% of faults come back within a month
+- Each repeat stops the machine for 5 h
+
+**Find:** the yearly downtime before and after the target, and the change in the measured number and in the real downtime.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Downtime before.** $120 \times 4.0 + 120 \times 0.05 \times 5 = 480 + 30 = 510$ h. ✅
+
+2. **Downtime after.** $120 \times 2.5 + 120 \times 0.45 \times 5 = 300 + 270 = 570$ h. ✅
+
+3. **Compare the two numbers.** The mean repair time fell by $1 - 2.5/4.0 = 37.5\%$. The downtime rose by $570 / 510 - 1 = 11.8\%$. ✅
+
+4. **Answer and check.** <span data-check="510" data-unit="h" data-label="Yearly downtime before the target" /> <span data-check="570" data-unit="h" data-label="Yearly downtime after the target" /> <span data-check="11.8" data-unit="%" data-label="Rise in real downtime" /> The report shows repairs 37.5% faster, and the machines stand still 11.8% longer. Check: nobody did anything wrong by the rules. The target rewarded a fast close, so people produced fast closes. Track the downtime and the repeat rate beside the repair time, so that the number you improve is the one you care about. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: A UPS designed for a different grid
+
+A UPS for a small control room was designed in a country with a stable grid. Its battery is sized for a few outages a month. The same unit is installed at a site where the power fails more than once a day. The design is correct for the place it came from. The assumption about the grid did not travel with it.
+
+**Given:**
+- Battery life: 500 cycles at the design depth of discharge, or 5 years, whichever comes first
+- Design site: 2 outages a month, so 24 cycles a year
+- New site: 1.5 outages a day, so 547.5 cycles a year
+- A new battery set costs USD 180; compare 10 years of use
+
+**Find:** the battery life at each site, the number of battery sets in 10 years, and their cost.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Design site.** 500 cycles last $500 / 24 = 20.8$ years, so the 5-year calendar limit decides: life 5 years, 2 sets in 10 years, USD 360. ✅
+
+2. **New site.** $500 / 547.5 = 0.913$ years, about 11 months. ✅
+
+3. **Sets in 10 years.** $10 / 0.913 = 10.95$, so 11 sets, USD 1,980. ✅
+
+4. **Answer and check.** <span data-check="0.913" data-unit="years" data-label="Battery life at the new site" /> <span data-check="11" data-unit="sets" data-label="Battery sets in 10 years at the new site" /> <span data-check="1980" data-unit="USD" data-label="Battery cost over 10 years at the new site" /> At the new site the battery lasts about 11 months, and 10 years need 11 sets for USD 1,980, against 2 sets and USD 360 at the design site. Check: the cost falls on the site owner, who did not choose the design, and a worse cost follows if nobody replaces the battery and the control room loses power at the next outage. Ask the supplier how many cycles a year the design assumes before you buy. ✅
+
+</Steps>
+
+</details>
+
 ## Exercises
 
 <InArticleAd />
