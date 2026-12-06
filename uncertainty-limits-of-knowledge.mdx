@@ -388,6 +388,113 @@ The lower the row, the more margin you should add.
   </Card>
 </CardGrid>
 
+## Practice problems
+
+Each problem asks what a number can and cannot tell you: whether a small change is real given the error bars, how far ahead a chaotic system can be predicted, and how much a safety margin is worth when the strength is uncertain. The numbers come from a short script with `numpy` and `scipy`.
+
+### Problem 1: Is a change of 0.3 °C real?
+
+After a new insulation panel is fitted to a process tank, the mean temperature of the tank wall falls by 0.3 °C. The sensors are rated at ±0.5 °C accuracy, larger than the change itself. A colleague says the change means nothing. Whether that is true depends on how the two means were measured.
+
+**Given:**
+- Case A: one sensor, 10 readings before and 10 after. The reading noise has a standard deviation of 0.2 °C. The fixed error of the sensor is the same before and after.
+- Case B: one sensor before, and a different sensor after (the first was replaced), with the same noise
+- Accuracy of each sensor: ±0.5 °C, treated as the limits of a uniform distribution, so $u = 0.5/\sqrt{3}$
+- Expanded uncertainty: $U = 2 u_c$ (about 95%)
+
+**Find:** the standard error of the difference and its 95% interval in case A, and the expanded uncertainty of the difference in case B.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Case A, the fixed error cancels.** A constant offset shifts both means by the same amount, so only the noise remains:
+   $$
+   SE = 0.2 \times \sqrt{\frac{2}{10}} = 0.0894 \text{ °C}
+   $$
+   ✅
+
+2. **Case A, the test.** $0.3 / 0.0894 = 3.35$ standard errors, $p = 0.0008$. The 95% interval is $0.3 \pm 0.175$ °C, from 0.125 to 0.475 °C, which excludes zero. ✅
+
+3. **Case B, two different offsets.** Each sensor adds $u = 0.289$ °C, and they do not cancel:
+   $$
+   u_c = \sqrt{2 \times 0.289^2 + 0.0894^2} = 0.418 \text{ °C}, \quad U = 0.836 \text{ °C}
+   $$
+   ✅
+
+4. **Answer and check.** <span data-check="0.0894" data-unit="°C" data-label="Standard error of the difference, case A" /> <span data-check="0.175" data-unit="°C" data-label="95% half-width, case A" /> <span data-check="0.836" data-unit="°C" data-label="Expanded uncertainty of the difference, case B" /> With one sensor the fall of 0.3 °C is real, with a 95% interval of 0.125 to 0.475 °C. With two different sensors the uncertainty is ±0.84 °C, and the same 0.3 °C proves nothing. Check: the accuracy figure on a datasheet limits the error of one reading, not of a change measured by the same sensor. This is why a comparison should keep the same instrument in the same place, and why a sensor replaced in the middle of a trial ruins it. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: The prediction horizon of a chaotic model
+
+A model of convection in a heated fluid, the Lorenz equations, is a standard example of chaos. Two runs start from states that differ by a tiny amount, and the gap between them grows until the two forecasts have nothing in common. A better measurement of the start pushes that moment later, but not by much.
+
+**Given:**
+- Lorenz equations with $\sigma = 10$, $r = 28$, $b = 8/3$, started on the attractor
+- Start differences in $x$: $10^{-3}$, $10^{-6}$ and $10^{-9}$
+- The forecast is lost when the distance between the two states passes 1.0
+- Largest Lyapunov exponent of this system: $\lambda \approx 0.906$ per time unit
+
+**Find:** the time at which each pair of runs separates, and the time gained for each improvement of 1,000 times in the start.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Integrate both runs.** A solver with a relative tolerance of $10^{-11}$ gives the separation times: 5.28 time units for $10^{-3}$, 12.84 for $10^{-6}$ and 21.73 for $10^{-9}$. ✅
+
+2. **Time gained.** From $10^{-3}$ to $10^{-6}$: 7.56 time units. From $10^{-6}$ to $10^{-9}$: 8.89. ✅
+
+3. **Compare with the theory.** The gap grows as $e^{\lambda t}$, so each factor of 1,000 adds
+   $$
+   \frac{\ln 1000}{0.906} = 7.62
+   $$
+   time units, close to the simulated gains. ✅
+
+4. **Answer and check.** <span data-check="5.28" data-unit="time units" data-label="Separation time for a start difference of 0.001" /> <span data-check="21.73" data-unit="time units" data-label="Separation time for a start difference of 1e-9" /> <span data-check="7.62" data-unit="time units" data-label="Time gained for each factor of 1,000, theory" /> A start that is a million times more precise extends the forecast from about 5 to about 22 time units, not a million times further. Check: the horizon grows with the logarithm of the precision. Beyond the horizon the right tool is a new measurement and a correction of the model, as weather services do every few hours. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: A safety factor and an uncertain strength
+
+A bracket carries a load whose peak varies from day to day. Two suppliers offer brackets with the same mean strength, so the design has the same safety factor of 1.5 with either. The second supplier's strength varies twice as much from part to part.
+
+**Given:**
+- Peak load: normal, mean 100 kN, standard deviation 10 kN
+- Supplier 1: strength normal, mean 150 kN, standard deviation 12 kN
+- Supplier 2: strength normal, mean 150 kN, standard deviation 24 kN
+- Failure when the load exceeds the strength: $\beta = (\mu_S - \mu_L) / \sqrt{\sigma_S^2 + \sigma_L^2}$, $P_f = \Phi(-\beta)$
+
+**Find:** the probability of failure with each supplier, and the mean strength that supplier 2 would need to match supplier 1.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Supplier 1.** $\beta = 50 / \sqrt{12^2 + 10^2} = 3.201$, so $P_f = 6.85 \times 10^{-4}$, about 1 in 1,460. ✅
+
+2. **Supplier 2.** $\beta = 50 / \sqrt{24^2 + 10^2} = 1.923$, so $P_f = 0.0272$, about 1 in 37. ✅
+
+3. **Strength that supplier 2 needs.** Keep $\beta = 3.201$:
+   $$
+   \mu_S = 100 + 3.201 \times \sqrt{24^2 + 10^2} = 183.2 \text{ kN}
+   $$
+   a safety factor of 1.83. ✅
+
+4. **Answer and check.** <span data-check="0.0685" data-unit="%" data-label="Probability of failure, supplier 1" /> <span data-check="2.72" data-unit="%" data-label="Probability of failure, supplier 2" /> <span data-check="183.2" data-unit="kN" data-label="Mean strength supplier 2 needs" /> With the same safety factor of 1.5, the bracket from supplier 2 is about 40 times more likely to fail. To match supplier 1 it needs a mean strength of 183 kN. Check: a safety factor compares means and hides the spread. Ask for the spread of strength from test records, not only the rated value, and set the margin from both. ✅
+
+</Steps>
+
+</details>
+
 ## Exercises
 
 <InArticleAd />
