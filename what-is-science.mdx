@@ -320,6 +320,120 @@ A specification is a claim that can fail, or it should be. A test is an attempt 
 
 The lesson on [the scientific method in engineering practice](/education/philosophy-of-science-engineering/scientific-method-engineering/) turns this question into a working procedure: fault finding as hypothesis testing, a design review as peer review, and a test plan as an experiment.
 
+## Practice problems
+
+Each problem turns a claim into a test that can fail: a result named before the test, the extra evidence that an extraordinary claim needs, and the red flag of a test with no control. The numbers come from a short script with `numpy` and `scipy`, and the simulations use `numpy.random.default_rng(42)`.
+
+### Problem 1: A drift claim on a pressure transmitter
+
+A supplier states that its pressure transmitter "drifts less than 0.1% of span per year". You plan to check it against a reference once a month for one year. Before the test starts, write the result that would show the claim false, and check that a test of one year can catch a transmitter that breaks the claim.
+
+**Given:**
+- 13 checks, at months 0 to 12, so the times in years are $t = 0, 1/12, \dots, 1$
+- Scatter of each check: standard deviation $\sigma = 0.05\%$ of span
+- The drift is the slope of a straight line fitted through the 13 readings
+- The claim fails if the slope is above 0.1% per year with 95% confidence (one-sided)
+
+**Find:** the standard error of the fitted slope, the slope above which the claim fails, and the chance that the test fails a transmitter that really drifts 0.25% per year.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Spread of the check times.** $S_{tt} = \sum (t_i - \bar t)^2 = 1.264$ year². ✅
+
+2. **Standard error of the slope.**
+   $$
+   SE = \frac{\sigma}{\sqrt{S_{tt}}} = \frac{0.05}{\sqrt{1.264}} = 0.0445\% \text{ per year}
+   $$
+   ✅
+
+3. **Write the failing result before the test.** The one-sided 95% point of the normal distribution is 1.645, so the limit is $0.1 + 1.645 \times 0.0445 = 0.173\%$ per year. A fitted slope above 0.173% per year shows the claim false. ✅
+
+4. **Check that the test can fail a bad transmitter.** For a true drift of 0.25% per year:
+   $$
+   P = 1 - \Phi\left(\frac{0.173 - 0.25}{0.0445}\right) = 0.958
+   $$
+   A simulation of 100 000 tests of one year gives 0.958. A transmitter exactly at the claimed limit fails the test 5.0% of the time, as designed. ✅
+
+5. **Answer and check.** <span data-check="0.0445" data-unit="% per year" data-label="Standard error of the fitted slope" /> <span data-check="0.173" data-unit="% per year" data-label="Slope above which the claim fails" /> <span data-check="95.8" data-unit="%" data-label="Chance of failing a transmitter that drifts 0.25% per year" /> The claim fails if the fitted drift is above 0.173% per year, and a transmitter that drifts 0.25% per year fails the test about 96 times in 100. Check: the claim now names a quantity, a method and a failing result, so a meter can judge it. A test with fewer checks or a shorter time gives a larger standard error, and then a bad transmitter can pass. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: A battery that doubles energy density
+
+A small laboratory announces a battery chemistry with twice the energy density of the best cells on sale. Most claims of this size do not survive, so you give it a prior probability of 2%. Six independent laboratories then try to repeat the result. One reports success, and five do not.
+
+**Given:**
+- Prior probability that the effect is real: 2%
+- The first report: a positive result is given by 90% of real effects and by 20% of false ones (errors of method, faulty instruments)
+- Each repeat: positive for 80% of real effects and for 10% of false ones
+- Repeats: 1 positive, 5 negative, independent of each other
+
+**Find:** the probability that the effect is real after the announcement, and after the six repeats. Then find it for the case of 5 positive repeats and 1 negative.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Work in odds.** Prior odds are $0.02 / 0.98 = 0.0204$. Each result multiplies the odds by its likelihood ratio: the chance of that result if the effect is real, divided by the chance if it is not. ✅
+
+2. **After the announcement.** The ratio is $0.90 / 0.20 = 4.5$, so the odds become $0.0204 \times 4.5 = 0.0918$, a probability of $0.0918 / 1.0918 = 0.084$. ✅
+
+3. **Ratios for the repeats.** A positive repeat has the ratio $0.80 / 0.10 = 8$. A negative repeat has $0.20 / 0.90 = 0.222$. ✅
+
+4. **After the six repeats.**
+   $$
+   \text{odds} = 0.0918 \times 8 \times 0.222^5 = 0.000398
+   $$
+   The probability is 0.040%. With 5 positive repeats and 1 negative, the same method gives 99.85%. ✅
+
+5. **Answer and check.** <span data-check="8.4" data-unit="%" data-label="Probability the effect is real after the announcement" /> <span data-check="0.040" data-unit="%" data-label="Probability after 1 positive and 5 negative repeats" /> <span data-check="99.85" data-unit="%" data-label="Probability after 5 positive and 1 negative repeats" /> The announcement alone lifts the belief from 2% to about 8%, so the claim is still unlikely. After the repeats it is about 0.04%. Check: the cold fusion story followed this pattern. The decision comes from independent repeats, not from the first report, and the same arithmetic would have made the claim almost certain if the repeats had agreed with it. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: A fuel saver tested on one truck
+
+A seller offers a device for the fuel line of a truck and says it saves 5%. The proof is one truck: 5 working days before the device was fitted and 5 days after, with 5% less fuel per 100 km after. The fuel use of one truck varies from day to day with the load, the route and the traffic.
+
+**Given:**
+- Day-to-day standard deviation of fuel use: 8% of the mean
+- 5 days before and 5 days after, no truck without the device for comparison
+- Test design for a real check: 95% confidence (two-sided) and 80% power, $z = 1.960$ and $z = 0.842$
+
+**Find:** the standard deviation of the difference between the two 5-day means, the chance that noise alone shows a saving of 5% or more, and the number of days in each period needed to detect a real saving of 3%.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Spread of the difference.** Each 5-day mean has the standard deviation $8/\sqrt{5}$, and the difference of two such means has
+   $$
+   8 \times \sqrt{\frac{2}{5}} = 5.06\%
+   $$
+   ✅
+
+2. **Chance from noise.** $P(\text{saving} \ge 5\%) = 1 - \Phi(5 / 5.06) = 0.162$. A simulation of 200 000 such tests with no device effect gives 0.163. ✅
+
+3. **Days for a real test.**
+   $$
+   n = \frac{2 (1.960 + 0.842)^2 \times 8^2}{3^2} = 111.6
+   $$
+   so 112 days before and 112 days after, or the same number of days on trucks with and without the device. ✅
+
+4. **Answer and check.** <span data-check="5.06" data-unit="%" data-label="Standard deviation of the difference of two 5-day means" /> <span data-check="16.2" data-unit="%" data-label="Chance that noise alone shows a saving of 5% or more" /> <span data-check="112" data-unit="days" data-label="Days in each period to detect a 3% saving" /> With no effect at all, one test in six of this kind shows a saving of 5% or more, so the seller's proof shows almost nothing. Check: the test has two red flags, a tiny sample and no control. A truck without the device on the same routes would remove the weather and the season, and about 112 days in each group are needed to see a saving of 3%. ✅
+
+</Steps>
+
+</details>
+
 ## Exercises
 
 <InArticleAd />
