@@ -338,6 +338,104 @@ None of these habits needs a large change in how you work. A notebook takes five
 
 Kept for years, they add up: a record that you can search of the problems you have solved, and a judgment that you have checked against results.
 
+## Practice problems
+
+Each problem puts a number on a habit from this lesson: calibrated confidence, rigor matched to the cost of being wrong, and the point where "good enough" costs less than more precision. The numbers come from a short script with `numpy` and `scipy`.
+
+### Problem 1: Checking your own confidence
+
+An engineer has kept a notebook for six months. Before each fault investigation she wrote her hypothesis and her confidence in it, and afterwards whether she was right. She now counts the results for two levels of confidence.
+
+**Given:**
+- 20 hypotheses written at 90% confidence: 14 were right
+- 10 hypotheses written at 60% confidence: 6 were right
+- Treat the hypotheses as independent
+
+**Find:** her hit rate at 90% confidence, the number she should expect to be right, and the chance of 14 or fewer right out of 20 if her 90% were honest. Do the same check for the 60% group.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Hit rate at 90%.** $14 / 20 = 70\%$. An honest 90% would give $0.9 \times 20 = 18$ right on average. ✅
+
+2. **Is the gap only chance?** For a binomial distribution with $n = 20$ and $p = 0.9$:
+   $$
+   P(X \le 14) = 0.0113
+   $$
+   About 1 time in 90. The gap is very unlikely to be bad luck. ✅
+
+3. **The 60% group.** 6 of 10 is exactly 60%, and $P(X \le 6)$ with $p = 0.6$ is 0.618, an ordinary result. ✅
+
+4. **Answer and check.** <span data-check="70" data-unit="%" data-label="Hit rate of the 90% hypotheses" /> <span data-check="18" data-unit="hypotheses" data-label="Expected number right at an honest 90%" /> <span data-check="1.13" data-unit="%" data-label="Chance of 14 or fewer right if 90% were honest" /> When she says 90% she is right about 70% of the time, and that is very unlikely to be chance. Her 60% is well calibrated. Check: the fix is to write 70% where she used to write 90%, and to collect more data before acting on a strong feeling. The notebook found this. Memory alone would not, because people remember the times they were right. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Decide now, or test first
+
+A large pump vibrates. The team must choose between a new motor now and a week of measurement first. A wrong choice means a wrong part, a second shutdown and lost production. The question is how much rigor this decision deserves.
+
+**Given:**
+- Cost of a wrong decision: USD 12,000
+- Decide now: probability of being wrong 30%
+- Test first: a week of vibration and current records costs USD 800, and the probability of being wrong falls to 5%
+- The pump can run safely for the week, with the load reduced
+
+**Find:** the expected cost of each choice, and the most the test would be worth.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Decide now.** $0.30 \times 12000 = 3{,}600$ USD expected. ✅
+
+2. **Test first.** $800 + 0.05 \times 12000 = 800 + 600 = 1{,}400$ USD expected. ✅
+
+3. **Value of the test.** The test removes $3600 - 600 = 3{,}000$ USD of expected loss. Any test that costs less than this, and is as good, is worth doing. ✅
+
+4. **Answer and check.** <span data-check="3600" data-unit="USD" data-label="Expected cost of deciding now" /> <span data-check="1400" data-unit="USD" data-label="Expected cost of testing first" /> <span data-check="3000" data-unit="USD" data-label="Most the test is worth" /> Testing first costs about USD 1,400 against USD 3,600, so the week of rigor pays. Check: the answer turns on the step that the pump can run safely for a week. If it could not, the cost of waiting would enter the sum, and speed might win. The habit is to make that judgment with numbers written down, not with a feeling. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: How many readings are good enough
+
+A technician must report the mean level in a tank from an ultrasonic sensor. Single readings scatter because of ripples on the surface. Averaging more readings narrows the result, but each reading takes 10 s, and the job has a deadline.
+
+**Given:**
+- Scatter of one reading: standard deviation 0.5 cm
+- Report the mean with a 95% half-width of ±0.1 cm, or of ±0.05 cm
+- Half-width of a mean: $1.96 \, \sigma / \sqrt{n}$
+- One reading every 10 s
+
+**Find:** the number of readings and the time for each half-width.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **For ±0.1 cm.**
+   $$
+   n = \left(\frac{1.96 \times 0.5}{0.1}\right)^2 = 96.04
+   $$
+   so 97 readings, 16.2 minutes. ✅
+
+2. **For ±0.05 cm.** $n = 384.16$, so 385 readings, 64.2 minutes. ✅
+
+3. **The shape of the curve.** Halving the half-width needs four times the readings, because the width falls as $1 / \sqrt{n}$. Each step of precision costs more than the last. ✅
+
+4. **Answer and check.** <span data-check="97" data-unit="readings" data-label="Readings for a half-width of 0.1 cm" /> <span data-check="385" data-unit="readings" data-label="Readings for a half-width of 0.05 cm" /> <span data-check="64.2" data-unit="min" data-label="Time for a half-width of 0.05 cm" /> About 16 minutes gives ±0.1 cm, and ±0.05 cm needs about an hour. Choose the first unless the use of the number needs the second. Check: averaging removes only the random scatter. If the sensor is mounted 1 cm off its stated height, a thousand readings still carry that 1 cm, so a check against a dip stick is worth more than the extra 48 minutes. ✅
+
+</Steps>
+
+</details>
+
 ## Exercises
 
 <InArticleAd />
