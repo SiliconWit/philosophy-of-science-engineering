@@ -297,6 +297,111 @@ Several standard practices are organised attempts to make a system fail. Each ha
 
 A team finds faults only where finding them is welcome. Blame for the person who finds a fault close to a deadline, pressure to "keep the numbers green", and praise for "no faults found" all stop the search. Thanks for a fault found before release, and authority for testers to stop a release, keep it alive.
 
+## Practice problems
+
+Each problem applies the asymmetry of evidence: passes can only put an upper limit on a failure rate, a search for faults needs enough tries to find them, and "no faults found" lowers the chance of a fault without removing it. The numbers come from a short script with `numpy` and `scipy`.
+
+### Problem 1: How many relay operations prove a failure rate
+
+A safety relay opens the power to a machine when its guard door opens. The customer asks for evidence that it fails to open less than once in 1,000 operations. No number of passes can prove that it never fails, but a test can put an upper limit on the rate.
+
+**Given:**
+- Target: probability of failure per operation $p < 0.001$, with 95% confidence
+- Each operation is an independent trial with the same probability of failure
+- Plan A: the claim stands only if there are no failures. Plan B: one failure is allowed
+
+**Find:** the number of operations with no failure needed for plan A, the number needed for plan B, and the value given by the "rule of three".
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Write the failing result first.** If the true rate were 0.001, a run of $n$ passes would happen with probability $(1 - 0.001)^n$. The claim is supported only when this is at most 5%. ✅
+
+2. **Plan A, no failures.**
+   $$
+   n = \frac{\ln 0.05}{\ln(1 - 0.001)} = 2994.2
+   $$
+   so 2,995 operations. The check gives $(0.999)^{2995} = 0.04996$. ✅
+
+3. **The rule of three.** For small $p$, $n \approx 3 / p = 3{,}000$, within 5 operations of the exact value. ✅
+
+4. **Plan B, one failure allowed.** Search for the smallest $n$ with $P(X \le 1) \le 0.05$ when $p = 0.001$. The binomial distribution gives $n = 4{,}742$. ✅
+
+5. **Answer and check.** <span data-check="2995" data-unit="operations" data-label="Operations with no failure, plan A" /> <span data-check="4742" data-unit="operations" data-label="Operations with at most one failure, plan B" /> <span data-check="3000" data-unit="operations" data-label="Rule of three estimate" /> About 3,000 clean operations support the claim of fewer than 1 failure in 1,000, and with one failure allowed about 4,700 are needed. Check: the test supports the claim only for the conditions tested. 3,000 operations at room temperature say nothing about a cold, dusty cabinet, so the hardest conditions belong in the test. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: A fuzz test of a Modbus parser
+
+A gateway reads Modbus frames from field meters. A fuzz test sends random, damaged frames to its parser and records every crash. Suppose a hidden bug crashes the parser on 1 frame in 50,000 random frames.
+
+**Given:**
+- Chance that one random frame triggers the bug: $q = 1/50{,}000$
+- Frames are independent
+- A later run sends 1,000,000 frames with no crash
+
+**Find:** the chance of finding the bug with 50,000 frames, the number of frames for a 95% chance of finding it, and the 95% upper limit on the crash rate after 1,000,000 clean frames.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Chance with 50,000 frames.** $1 - (1 - q)^{50000} = 0.632$. Sending as many frames as the bug's "1 in" number finds it only about two times in three. ✅
+
+2. **Frames for 95%.**
+   $$
+   n = \frac{\ln 0.05}{\ln(1 - q)} = 149{,}786
+   $$
+   about three times the 50,000. ✅
+
+3. **Upper limit after a clean run.** Find the rate $q_u$ with $(1 - q_u)^{1000000} = 0.05$: $q_u = 3.0 \times 10^{-6}$, or about 1 crash in 334,000 frames. The rule of three gives $3 / 10^6$, the same value. ✅
+
+4. **Answer and check.** <span data-check="63.2" data-unit="%" data-label="Chance of finding the bug with 50,000 frames" /> <span data-check="149786" data-unit="frames" data-label="Frames for a 95% chance of finding the bug" /> <span data-check="3.0e-6" data-unit="" data-label="95% upper limit on the crash rate after 1,000,000 clean frames" /> A bug of 1 in 50,000 needs about 150,000 random frames to be found with 95% confidence. A clean run of 1,000,000 frames shows that the crash rate is below about 1 in 334,000, not that the parser is free of bugs. Check: random frames reach only the bugs that random input can trigger. A bug that needs one exact frame may never appear, so fuzzing adds to a list of designed negative tests and does not replace it. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: No crack found in a crane weld
+
+A crane has run for years, and a crack in a main weld is suspected. From the history of cranes of this type, an engineer puts the chance of a crack at 30%. A visual inspection with dye finds no crack. The crane owner asks whether the crane is now proven sound.
+
+**Given:**
+- Prior probability of a crack: 30%
+- The inspection finds an existing crack with probability 60%
+- The inspection never reports a crack that is not there
+- Repeat inspections are treated as independent
+
+**Find:** the probability of a crack after one clean inspection, after two, and the number of clean inspections needed to bring it below 1%.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Count 1000 cranes.** 300 have a crack, and the inspection misses $0.40 \times 300 = 120$ of them. All 700 without a crack pass. ✅
+
+2. **After one clean inspection.**
+   $$
+   P = \frac{120}{120 + 700} = 0.146
+   $$
+   ✅
+
+3. **After two clean inspections.** $0.30 \times 0.40^2 = 0.048$ of the cranes still hide a crack, so $P = 0.048 / (0.048 + 0.70) = 0.064$. ✅
+
+4. **Below 1%.** Four clean inspections leave 1.09%, and five leave 0.44%. So five are needed. ✅
+
+5. **Answer and check.** <span data-check="14.6" data-unit="%" data-label="Probability of a crack after one clean inspection" /> <span data-check="6.4" data-unit="%" data-label="Probability of a crack after two clean inspections" /> <span data-check="5" data-unit="inspections" data-label="Clean inspections needed to fall below 1%" /> One clean inspection lowers the chance of a crack from 30% to about 15%. It does not make it zero, and the crane is not proven sound. Check: the five inspections assume independent misses, but a crack under paint is missed by every visual inspection. A different method, such as an ultrasonic test, gives a more independent result than the same method repeated. ✅
+
+</Steps>
+
+</details>
+
 ## Key Takeaways
 
 <InArticleAd />
