@@ -313,6 +313,110 @@ The scientific method is not a recipe. It is a small set of rules: make claims t
 
 The lesson on [falsifiability](/education/philosophy-of-science-engineering/falsifiability-testing-failure/) asks what a test is for: to confirm that a design works, or to find how it fails? It also returns to confirmation bias. The answer changes how you write a test plan.
 
+## Practice problems
+
+Each problem uses one part of the method on a real site: a controlled comparison large enough to see the effect, tests chosen to separate hypotheses, and calibration as an experiment with a hypothesis that can fail. The numbers come from a short script with `numpy` and `scipy`, and the simulated data use `numpy.random.default_rng(42)`.
+
+### Problem 1: A new nozzle on a filling line
+
+A filling line puts 500 g of cooking oil into each bottle. A supplier says that a new nozzle cuts the average overfill by 2 g. You plan a controlled test: one group of bottles filled with the old nozzle and one with the new, on the same line, the same day and the same product.
+
+**Given:**
+- Standard deviation of the fill weight: 5 g, the same for both nozzles
+- Effect to detect: a change of 2 g in the mean
+- Two-sided test at 95% confidence ($z = 1.960$) with 80% power ($z = 0.842$)
+
+**Find:** the number of bottles in each group, and the smallest change that a test with only 20 bottles in each group could detect with the same confidence and power.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Sample size for each group.**
+   $$
+   n = \frac{2 (z_{0.975} + z_{0.80})^2 \sigma^2}{\delta^2} = \frac{2 \times (1.960 + 0.842)^2 \times 25}{4} = 98.1
+   $$
+   so 99 bottles with each nozzle. ✅
+
+2. **Check by simulation.** 100 000 simulated tests with 99 bottles in each group and a true change of 2 g find the change 80.4% of the time. ✅
+
+3. **The smallest change for 20 bottles.** $\delta = (1.960 + 0.842) \times 5 \times \sqrt{2/20} = 4.43$ g. ✅
+
+4. **Answer and check.** <span data-check="99" data-unit="bottles" data-label="Bottles in each group" /> <span data-check="4.43" data-unit="g" data-label="Smallest change detectable with 20 bottles in each group" /> You need 99 bottles with each nozzle to detect a change of 2 g. Check: a test with 20 bottles each can see only a change of about 4.4 g, so a "no difference" result from it would not refute the supplier's claim. Weigh the bottles in an order that alternates between the nozzles, so that a drift in the oil temperature during the day falls on both groups. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: A controller that resets itself
+
+A PLC on a borehole site resets itself two or three times a week. The team lists three hypotheses and gives each a probability from experience: A, dips in the supply voltage (50%); B, electrical noise from the variable speed drive of the pump (30%); C, a fault in the firmware (20%). Each test changes one thing for one week.
+
+**Given:**
+- Test 1: the pump runs on its bypass starter, with the drive switched off. The resets continue.
+- Chance that resets continue with the drive off: A 0.9, B 0.1, C 0.9
+- Test 2: the PLC is fed from a small UPS. The resets stop.
+- Chance that resets stop on the UPS: A 0.95, B 0.5, C 0.1
+
+**Find:** the probability of each hypothesis after test 1, and after test 2.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **After test 1.** Multiply each prior by its chance of the result: $0.5 \times 0.9 = 0.45$, $0.3 \times 0.1 = 0.03$, $0.2 \times 0.9 = 0.18$. The sum is 0.66, so A is 68.2%, B is 4.5% and C is 27.3%. ✅
+
+2. **What test 1 did.** It almost refuted B, but it could not separate A from C, because both predict that the resets continue. ✅
+
+3. **After test 2.**
+   $$
+   P(A) = \frac{0.682 \times 0.95}{0.682 \times 0.95 + 0.045 \times 0.5 + 0.273 \times 0.1} = 0.928
+   $$
+   B falls to 3.3% and C to 3.9%. ✅
+
+4. **Answer and check.** <span data-check="68.2" data-unit="%" data-label="Probability of supply dips after test 1" /> <span data-check="92.8" data-unit="%" data-label="Probability of supply dips after test 2" /> <span data-check="3.9" data-unit="%" data-label="Probability of a firmware fault after test 2" /> After the two tests the supply dips are about 93% likely, and each of the other causes is below 4%. Check: test 2 worked because A and C predict opposite results for it. A test that every hypothesis predicts the same way costs a week and teaches nothing. The UPS is now a repair as well as a test, and a logger on the supply will confirm the dips. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: Does the transmitter read 2% high?
+
+A pressure transmitter is suspected to read 2% high. You compare it with a reference gauge at six pressures, at a stable room temperature, and fit a straight line: reading = gain × reference + offset.
+
+**Given:**
+- Reference pressures (bar): 0, 2, 4, 6, 8, 10
+- Transmitter readings (bar): 0.035, 2.074, 4.133, 6.129, 8.231, 10.286
+- Hypothesis: gain = 1.02
+- Two-sided 95% confidence with 4 degrees of freedom: $t = 2.776$
+
+**Find:** the fitted gain and offset, the 95% interval of the gain, and the true pressure when the transmitter reads 5.000 bar.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Fit the line.** Least squares gives gain 1.0246 and offset 0.0250 bar. The six residuals have a standard deviation of 0.0245 bar. ✅
+
+2. **Uncertainty of the gain.** The spread of the reference pressures is $\sum (x_i - \bar x)^2 = 70.0$ bar², so the standard error of the gain is $0.0245 / \sqrt{70.0} = 0.00293$. ✅
+
+3. **Test the hypothesis.** The 95% interval of the gain is $1.0246 \pm 2.776 \times 0.00293$, from 1.0165 to 1.0327. It contains 1.02, so the data do not refute "2% high". They show that the gain is between 1.7% and 3.3% high. ✅
+
+4. **Correct a reading.**
+   $$
+   p = \frac{5.000 - 0.0250}{1.0246} = 4.856 \text{ bar}
+   $$
+   ✅
+
+5. **Answer and check.** <span data-check="1.0246" data-unit="" data-label="Fitted gain" /> <span data-check="0.0250" data-unit="bar" data-label="Fitted offset" /> <span data-check="4.856" data-unit="bar" data-label="True pressure for a reading of 5.000 bar" /> The transmitter reads about 2.5% high with a small offset, and a reading of 5.000 bar means 4.856 bar. Check: at 10 bar the fitted line reads 0.27 bar high, larger than the scatter of 0.0245 bar, so the correction is worth applying. Write the reference, the temperature and the six readings into the calibration record, so that someone else can repeat the result. ✅
+
+</Steps>
+
+</details>
+
 ## Exercises
 
 <InArticleAd />
