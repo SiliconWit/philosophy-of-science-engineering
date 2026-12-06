@@ -403,6 +403,114 @@ One person without authority can still change how a team behaves:
 
 An organization where concerns are dismissed again and again will one day produce its own Therac-25. One where they are heard avoids it, and the reason is its habits, not cleverer engineers.
 
+## Practice problems
+
+Each problem puts numbers on a duty from this lesson: the Swiss cheese model of layered defenses, a single point of failure in an automatic function, and the expected harm of a saving, with attention to who carries the risk. The numbers come from a short script with `numpy`. The probabilities are design figures for practice, not data from the case studies.
+
+### Problem 1: Removing the hardware interlock
+
+A radiation treatment machine can, through a rare sequence of operator entries, reach a dangerous setting. Two independent layers stand in the way: a software check and a hardware interlock. To reduce cost, a new model drops the hardware interlock and relies on the software, as the Therac-25 did.
+
+**Given:**
+- The dangerous setting arises in 1 treatment in 2,000
+- The software check misses it with probability 0.01
+- The hardware interlock fails with probability 0.001, independent of the software
+- The machines of this model give 100,000 treatments a year in total
+
+**Find:** the probability of an overdose per treatment with both layers and with software only, the expected overdoses a year in each case, and the ratio between them.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Both layers.** The holes must line up in all three places:
+   $$
+   P = \frac{1}{2000} \times 0.01 \times 0.001 = 5.0 \times 10^{-9}
+   $$
+   or $5.0 \times 10^{-4}$ overdoses a year, about one in 2,000 years. ✅
+
+2. **Software only.** $P = \frac{1}{2000} \times 0.01 = 5.0 \times 10^{-6}$, or 0.50 overdoses a year, about one every two years. ✅
+
+3. **Ratio.** Removing the interlock makes an overdose 1,000 times more likely. ✅
+
+4. **Answer and check.** <span data-check="5.0e-9" data-unit="" data-label="Probability of an overdose per treatment, both layers" /> <span data-check="0.50" data-unit="per year" data-label="Expected overdoses a year, software only" /> <span data-check="1000" data-unit="" data-label="Ratio of risk without and with the interlock" /> With both layers an overdose is expected about once in 2,000 years. Without the interlock it is expected about once every two years. Check: the saving is paid by the patients, who cannot see the design and cannot refuse it. The figures also assume that the software check works as tested. If its real miss rate is higher, the case without the interlock is worse still, and nothing else catches the error. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: A dosing controller that reads one sensor
+
+A water treatment design doses chlorine from one chlorine sensor. If the sensor fails and reads low, the controller adds more and more chlorine, and over-chlorinated water reaches the town. A reviewer proposes two sensors: the controller stops dosing and raises an alarm when they disagree. A sensor that fails low is found and replaced at the daily check.
+
+**Given:**
+- Rate of a low-reading failure: 0.05 per sensor per year
+- 200 plants use the design
+- Two sensors: a dangerous event needs the second sensor to fail low in the same day as the first, so $200 \times 2 \times 0.05 \times (0.05/365)$ events a year
+- Common cause share: 5% of failures hit both sensors at once (same batch, same fouling)
+- Cost of the second sensor: USD 600 per plant
+
+**Find:** the expected dangerous events a year across all plants with one sensor, with two independent sensors, and with two sensors that share a 5% common cause.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **One sensor.** Every low failure is a dangerous event: $200 \times 0.05 = 10$ events a year. ✅
+
+2. **Two independent sensors.**
+   $$
+   200 \times 2 \times 0.05 \times \frac{0.05}{365} = 0.00274 \text{ events a year}
+   $$
+   ✅
+
+3. **Two sensors with a common cause.** The shared failures give $200 \times 0.05 \times 0.05 = 0.50$ a year, and the independent part adds 0.0025. The total is 0.502 events a year. ✅
+
+4. **Cost of the change.** $200 \times 600 = 120{,}000$ USD, paid once. ✅
+
+5. **Answer and check.** <span data-check="10" data-unit="events per year" data-label="Dangerous events with one sensor" /> <span data-check="0.00274" data-unit="events per year" data-label="Dangerous events with two independent sensors" /> <span data-check="0.502" data-unit="events per year" data-label="Dangerous events with a 5% common cause" /> One sensor gives about 10 dangerous events a year across the plants. Two sensors cut this to about 0.5, and the common cause sets that floor, not the independent failures. Check: the second sensor removes about 95% of the risk for USD 600 a plant. To go further, the sensors must differ in type or supply, and a hard limit on the dosing pump's output should cap the harm of any failure. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: The relief valve that was removed to save cost
+
+A maker of small steam boilers proposes to remove a second relief valve worth USD 40 from each unit and to rely on the first. The maker keeps the saving. If both protections fail, the operator standing next to the boiler is the person at risk.
+
+**Given:**
+- 2,000 units, each in service for 10 years
+- Without the second valve: probability of a serious overpressure incident of $1 \times 10^{-4}$ per unit per year
+- With the second valve, the probability is small enough to neglect for this comparison
+- Cost of one incident: USD 500,000 (injury, treatment, damage and lost production)
+
+**Find:** the total saving, the expected number of incidents, the expected cost of harm, and the incident probability at which the saving and the expected harm would be equal.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Saving.** $2000 \times 40 = 80{,}000$ USD, to the maker. ✅
+
+2. **Expected incidents.** $2000 \times 10 \times 10^{-4} = 2.0$ over the life of the fleet. ✅
+
+3. **Expected harm.** $2.0 \times 500000 = 1{,}000{,}000$ USD, 12.5 times the saving. ✅
+
+4. **Break-even probability.**
+   $$
+   p = \frac{80000}{2000 \times 10 \times 500000} = 8.0 \times 10^{-6} \text{ per unit per year}
+   $$
+   ✅
+
+5. **Answer and check.** <span data-check="80000" data-unit="USD" data-label="Total saving" /> <span data-check="2.0" data-unit="incidents" data-label="Expected incidents over the fleet life" /> <span data-check="1000000" data-unit="USD" data-label="Expected cost of harm" /> <span data-check="8.0e-6" data-unit="per unit per year" data-label="Break-even incident probability" /> The saving of USD 80,000 buys an expected two serious incidents and USD 1,000,000 of harm. Check: even if the arithmetic favored the cut, the codes of ethics put the safety of people first, and the people at risk did not agree to it. The sum also counts a person's injury in money, which is the least that it costs. A margin cut to save cost has been spent, not saved. ✅
+
+</Steps>
+
+</details>
+
 ## Exercises
 
 <InArticleAd />
