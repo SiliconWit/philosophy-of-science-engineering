@@ -235,6 +235,113 @@ You will work through several paradigm shifts, and some will be in the equipment
 
 You do not need to predict which method will win. Build skills that survive a change of tools: fault finding, testing, measuring, clear records. Describe yourself by the problems you solve, not by one tool.
 
+## Practice problems
+
+Each problem puts numbers on the life of a paradigm: an anomaly measured against the noise of the old model, an anomaly that only a new framework explains, and Lakatos's test of whether a method still delivers more than the one it replaces. The numbers come from a short script with `numpy` and `scipy`.
+
+### Problem 1: The transformer that runs hot
+
+A plant predicts the top-oil temperature of its transformer from the square of the load current. For years the model has been good: the monthly residual (measured minus predicted) has a mean of zero and a standard deviation of 1.2 °C. Then the plant fits variable speed drives on its large motors, and every month the transformer runs hotter than the model says.
+
+**Given:**
+- Residuals of the 12 months after the drives were fitted (°C): 1.8, 4.2, 2.9, 0.6, 3.5, 5.1, 2.2, 4.8, 1.1, 3.9, 2.7, 4.4
+- Noise of the model before the change: standard deviation 1.2 °C, mean 0
+- If the model were still right, each residual would be positive or negative with equal chance
+
+**Find:** the mean residual, how many standard errors of the old noise it lies from zero, and the chance that all 12 residuals are positive by chance.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Mean of the residuals.** The 12 values have a mean of 3.10 °C and a standard deviation of 1.46 °C. ✅
+
+2. **Compare with the old noise.** The standard error of a 12-month mean is $1.2 / \sqrt{12} = 0.346$ °C, so
+   $$
+   z = \frac{3.10}{0.346} = 8.95
+   $$
+   ✅
+
+3. **Count the signs.** All 12 residuals are positive. With a model that is still right, the chance is $0.5^{12} = 1/4096 = 0.00024$. ✅
+
+4. **Name what the model assumes.** The rule "heating follows current squared" assumes a sine-shaped current. Drives draw currents with harmonics, which add eddy current losses in the windings and the core. The anomaly points to an assumption, not to a faulty sensor. ✅
+
+5. **Answer and check.** <span data-check="3.10" data-unit="°C" data-label="Mean residual after the drives were fitted" /> <span data-check="8.95" data-unit="" data-label="Mean residual in standard errors of the old noise" /> <span data-check="0.00024" data-unit="" data-label="Chance that all 12 residuals are positive by chance" /> The transformer runs about 3.1 °C hotter than the model predicts, nearly 9 standard errors from zero, so the anomaly is real. Check: one hot month would be noise, but twelve in a row in the same direction is a pattern. The right response is a model that counts harmonic losses, not a correction of plus 3 °C, which would hide the cause and fail again when more drives are fitted. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: The orbit of Mercury
+
+The point of Mercury's orbit closest to the Sun moves slowly around the Sun. After the pull of all known planets was subtracted with Newton's laws, a small residual remained. In 1859 Le Verrier proposed an unseen planet, Vulcan, to explain it, and nobody found one. In 1915 general relativity predicted the residual from the curvature of space, with no new planet and no adjusted constant.
+
+**Given:**
+- $GM_\odot = 1.32712 \times 10^{20}$ m³/s², $c = 299{,}792{,}458$ m/s
+- Mercury: semi-major axis $a = 5.7909 \times 10^{10}$ m, eccentricity $e = 0.2056$, period 87.969 days
+- Relativity: the advance for each orbit is $\Delta\phi = 6 \pi G M / \left(c^2 a (1 - e^2)\right)$ radians
+- Measured residual: 43.1 arcseconds per century, uncertainty 0.5 arcseconds per century
+
+**Find:** the advance predicted by relativity in arcseconds per century, and the distance of the measurement from Newton's prediction (zero) and from relativity's, in units of the uncertainty.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Advance for each orbit.**
+   $$
+   \Delta\phi = \frac{6 \pi \times 1.32712 \times 10^{20}}{(2.998 \times 10^{8})^2 \times 5.7909 \times 10^{10} \times (1 - 0.2056^2)} = 5.019 \times 10^{-7} \text{ rad}
+   $$
+   ✅
+
+2. **Orbits in a century.** $36525 / 87.969 = 415.20$ orbits. ✅
+
+3. **Advance per century.** $5.019 \times 10^{-7} \times 415.20$ rad, converted to arcseconds, is 42.98 arcseconds per century. ✅
+
+4. **Compare both theories with the measurement.** Newton, with the known planets, leaves the whole 43.1, which is $43.1 / 0.5 = 86.2$ uncertainties from its prediction. Relativity is $(43.1 - 42.98) / 0.5 = 0.24$ uncertainties away. ✅
+
+5. **Answer and check.** <span data-check="42.98" data-unit="arcsec per century" data-label="Advance predicted by relativity" /> <span data-check="86.2" data-unit="" data-label="Distance from Newton's prediction, in uncertainties" /> <span data-check="0.24" data-unit="" data-label="Distance from relativity's prediction, in uncertainties" /> Relativity predicts 42.98 arcseconds per century, inside the uncertainty of the measurement, while the old framework misses by 86 uncertainties. Check: the anomaly was known for more than 50 years before 1915, and the old framework answered it with a patch, a planet made for the purpose. The new framework explained it with no free number, which is Lakatos's sign of a progressive program. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: Repair on failure, a calendar, or condition
+
+A factory runs 30 identical gearbox bearings and asks which maintenance paradigm pays. Their life follows a Weibull distribution. A failure in service costs much more than a planned change, because of the lost production and the damage to the gearbox.
+
+**Given:**
+- Bearing life: Weibull with shape 2.5 and scale 20,000 running hours
+- Cost of a failure in service: USD 6,000. Cost of a planned change: USD 1,000
+- Calendar: change at a fixed age $T$, or at failure if that comes first
+- Condition: a vibration check costs USD 50 a month (730 running hours) and catches 90% of failures in time for a planned change
+- 8,760 running hours in a year
+
+**Find:** the cost per bearing per year for repair on failure, for the best fixed age, and for change by condition.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Repair on failure.** The mean life is $20000 \times \Gamma(1 + 1/2.5) = 17{,}745$ h. The cost is $6000 / 17745 = 0.338$ USD per hour, or USD 2,962 a year. ✅
+
+2. **The best fixed age.** The cost per hour of an age policy is
+   $$
+   C(T) = \frac{1000 \, R(T) + 6000 \, (1 - R(T))}{\int_0^T R(t) \, dt}, \quad R(t) = e^{-(t/20000)^{2.5}}
+   $$
+   Its minimum is at $T = 9{,}000$ h, with 0.189 USD per hour, or USD 1,653 a year. The minimum is flat: 8,000 h and 10,000 h both give 0.190 USD per hour. ✅
+
+3. **Change by condition.** Each bearing runs most of its own life. The cost of one life is $0.9 \times 1000 + 0.1 \times 6000 = 1500$ USD, so the parts cost $1500 / 17745 = 0.0845$ USD per hour, and the checks $50 / 730 = 0.0685$. The total is 0.153 USD per hour, or USD 1,340 a year. ✅
+
+4. **Answer and check.** <span data-check="2962" data-unit="USD per year" data-label="Repair on failure, per bearing" /> <span data-check="1653" data-unit="USD per year" data-label="Best fixed age, per bearing" /> <span data-check="1340" data-unit="USD per year" data-label="Change by condition, per bearing" /> For 30 bearings the calendar saves about USD 39,000 a year over repair on failure, and change by condition saves about USD 9,400 more. Check: the calendar wins because it throws away half the life of each bearing to avoid failures. Condition monitoring uses most of each life and still avoids most failures, so it does more than the old paradigm with no patch. Its advantage depends on the 90% detection: measure that on site before you move the whole plant. ✅
+
+</Steps>
+
+</details>
+
 ## Key Takeaways
 
 <InArticleAd />
